@@ -1,0 +1,303 @@
+/**
+ * API Testing Examples
+ * This file contains example HTTP requests for testing the Clinic Queue Management API
+ * You can use these with tools like Postman, Thunder Client, or Insomnia
+ */
+
+// ============================================
+// 1. REGISTER USERS
+// ============================================
+
+// Register a Patient
+POST http://localhost:3000/api/register
+Content-Type: application/json
+
+{
+  "email": "patient@clinic.com",
+  "password": "patient123",
+  "name": "John Patient",
+  "phone": "555-0001",
+  "role": "patient"
+}
+
+---
+
+// Register a Staff Member
+POST http://localhost:3000/api/register
+Content-Type: application/json
+
+{
+  "email": "staff@clinic.com",
+  "password": "staff123",
+  "name": "Jane Staff",
+  "phone": "555-0002",
+  "role": "staff"
+}
+
+---
+
+// Register an Admin
+POST http://localhost:3000/api/register
+Content-Type: application/json
+
+{
+  "email": "admin@clinic.com",
+  "password": "admin123",
+  "name": "Admin User",
+  "phone": "555-0003",
+  "role": "admin"
+}
+
+---
+
+// ============================================
+// 2. LOGIN
+// ============================================
+
+// Login as Patient
+POST http://localhost:3000/api/login
+Content-Type: application/json
+
+{
+  "email": "patient@clinic.com",
+  "password": "patient123"
+}
+
+---
+
+// Login as Staff
+POST http://localhost:3000/api/login
+Content-Type: application/json
+
+{
+  "email": "staff@clinic.com",
+  "password": "staff123"
+}
+
+---
+
+// Login as Admin
+POST http://localhost:3000/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@clinic.com",
+  "password": "admin123"
+}
+
+---
+
+// ============================================
+// 3. APPOINTMENTS - CREATE
+// ============================================
+
+// Create Appointment (Patient)
+POST http://localhost:3000/api/appointments
+Authorization: Bearer YOUR_PATIENT_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "patient_name": "John Patient",
+  "phone": "555-0001",
+  "reason": "Annual checkup"
+}
+
+---
+
+// Create Appointment (Staff)
+POST http://localhost:3000/api/appointments
+Authorization: Bearer YOUR_STAFF_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "patient_name": "Sarah Johnson",
+  "phone": "555-1234",
+  "reason": "Follow-up consultation"
+}
+
+---
+
+// ============================================
+// 4. APPOINTMENTS - VIEW
+// ============================================
+
+// Get Appointments (Patient - sees only their own)
+GET http://localhost:3000/api/appointments
+Authorization: Bearer YOUR_PATIENT_TOKEN_HERE
+
+---
+
+// Get All Appointments (Staff - sees all)
+GET http://localhost:3000/api/appointments
+Authorization: Bearer YOUR_STAFF_TOKEN_HERE
+
+---
+
+// Get All Appointments (Admin - sees all)
+GET http://localhost:3000/api/appointments
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+
+---
+
+// ============================================
+// 5. APPOINTMENTS - UPDATE STATUS
+// ============================================
+
+// Update to In Progress (Staff)
+PATCH http://localhost:3000/api/appointments/APPOINTMENT_ID_HERE/status
+Authorization: Bearer YOUR_STAFF_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "status": "in-progress"
+}
+
+---
+
+// Update to Completed (Staff)
+PATCH http://localhost:3000/api/appointments/APPOINTMENT_ID_HERE/status
+Authorization: Bearer YOUR_STAFF_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "status": "completed"
+}
+
+---
+
+// Update to Pending (Admin)
+PATCH http://localhost:3000/api/appointments/APPOINTMENT_ID_HERE/status
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "status": "pending"
+}
+
+---
+
+// ============================================
+// 6. APPOINTMENTS - DELETE
+// ============================================
+
+// Delete Appointment (Staff)
+DELETE http://localhost:3000/api/appointments/APPOINTMENT_ID_HERE
+Authorization: Bearer YOUR_STAFF_TOKEN_HERE
+
+---
+
+// Delete Appointment (Admin)
+DELETE http://localhost:3000/api/appointments/APPOINTMENT_ID_HERE
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+
+---
+
+// ============================================
+// 7. ADMIN - VIEW PROFILES
+// ============================================
+
+// Get All User Profiles (Admin)
+GET http://localhost:3000/api/admin/profiles
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+
+---
+
+// Get Only Patient Profiles (Admin)
+GET http://localhost:3000/api/admin/profiles?role=patient
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+
+---
+
+// Get Only Staff Profiles (Admin)
+GET http://localhost:3000/api/admin/profiles?role=staff
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+
+---
+
+// ============================================
+// 8. ERROR CASES - FOR TESTING
+// ============================================
+
+// Try to access appointments without token (Should return 401)
+GET http://localhost:3000/api/appointments
+
+---
+
+// Try to update status as patient (Should return 403)
+PATCH http://localhost:3000/api/appointments/APPOINTMENT_ID_HERE/status
+Authorization: Bearer YOUR_PATIENT_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "status": "completed"
+}
+
+---
+
+// Try to view profiles as staff (Should return 403)
+GET http://localhost:3000/api/admin/profiles
+Authorization: Bearer YOUR_STAFF_TOKEN_HERE
+
+---
+
+// Try to register with existing email (Should return 409)
+POST http://localhost:3000/api/register
+Content-Type: application/json
+
+{
+  "email": "patient@clinic.com",
+  "password": "newpassword",
+  "name": "Duplicate User",
+  "role": "patient"
+}
+
+---
+
+// Try to login with wrong password (Should return 401)
+POST http://localhost:3000/api/login
+Content-Type: application/json
+
+{
+  "email": "patient@clinic.com",
+  "password": "wrongpassword"
+}
+
+---
+
+// Try to create appointment with missing fields (Should return 400)
+POST http://localhost:3000/api/appointments
+Authorization: Bearer YOUR_PATIENT_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "patient_name": "Missing Fields"
+}
+
+---
+
+// Try to update with invalid status (Should return 400)
+PATCH http://localhost:3000/api/appointments/APPOINTMENT_ID_HERE/status
+Authorization: Bearer YOUR_STAFF_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "status": "invalid-status"
+}
+
+---
+
+/**
+ * NOTES:
+ * 
+ * 1. Replace YOUR_PATIENT_TOKEN_HERE, YOUR_STAFF_TOKEN_HERE, and YOUR_ADMIN_TOKEN_HERE 
+ *    with actual tokens received from login responses
+ * 
+ * 2. Replace APPOINTMENT_ID_HERE with actual appointment IDs from your database
+ * 
+ * 3. Make sure your development server is running: npm run dev
+ * 
+ * 4. Ensure you've set up the Supabase database using the supabase-schema.sql file
+ * 
+ * 5. For VS Code users: Install "REST Client" extension to run these requests directly
+ *    Or use Thunder Client extension for a GUI experience
+ */
